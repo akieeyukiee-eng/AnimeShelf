@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Shelf — My Anime Library</title>
+<style>
+:root{--bg:#10111a;--panel:#191b29;--panel2:#222438;--text:#f5f5fb;--muted:#a6a8bc;--accent:#a78bfa;--line:#303249}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{padding:28px max(22px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#141522}
+.brand{font-size:25px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--accent)}
+header p{margin:4px 0 0;color:var(--muted)}
+main{max-width:1100px;margin:0 auto;padding:28px 22px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:26px;margin:0;letter-spacing:-.7px}.count{color:var(--muted);font-size:13px;margin-top:3px}
+button,input,select{font:inherit}button{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#171323;font-weight:750;cursor:pointer}
+button:hover{filter:brightness(1.08)}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+input,select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;outline:none}
+input:focus,select:focus{border-color:var(--accent)}#search{flex:1;min-width:180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:19px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#62528f}
+.poster{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--panel2)}
+.info{padding:11px}.anime-title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px}
+.rating{color:#f6cf72;font-size:13px;font-weight:700}.card-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.card-actions button{padding:5px 8px;font-size:12px}.empty{grid-column:1/-1;text-align:center;padding:55px 15px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:5px}
+dialog{width:min(440px,calc(100% - 28px));border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);padding:22px;box-shadow:0 24px 80px #0009}
+dialog::backdrop{background:#05050acc;backdrop-filter:blur(3px)}
+dialog h2{margin:0 0 16px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{width:100%}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.hint{font-size:12px;color:var(--muted);margin-top:4px}
+ .account-bar{display:flex;align-items:center;gap:12px;margin-top:14px;color:var(--muted);font-size:13px}
+.account-bar button{padding:7px 11px;font-size:12px}
+.profile-summary{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:24px;flex-wrap:wrap}
+.avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#373052;color:#e5dcff;font-size:23px;font-weight:800}
+.profile-name{display:grid;gap:2px;min-width:100px}.profile-name strong{font-size:17px}.profile-name span{font-size:12px;color:var(--muted)}
+.stats{display:flex;gap:24px;margin-left:auto;flex-wrap:wrap}.stats div{display:grid;gap:1px;text-align:center}.stats strong{font-size:19px}.stats span{font-size:11px;color:var(--muted)}
+ .site-note{max-width:1100px;margin:-35px auto 30px;padding:0 22px;color:var(--muted);font-size:12px}
+@media(max-width:480px){main{padding:22px 14px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.top{align-items:flex-start}.stats{width:100%;justify-content:space-around;margin-left:0;padding-top:10px;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header><div class="brand">ANIME<span>SHELF</span></div><p>Your personal anime collection.</p>
+  <div class="account-bar"><span id="welcome">User: AnimeFan</span><button class="secondary" id="profileBtn">My profile</button></div>
+</header>
+<main>
+  <section class="profile-summary">
+    <div class="avatar" id="avatar">A</div>
+    <div class="profile-name"><strong id="profileName">AnimeFan</strong><span id="privacyLabel">Public profile</span></div>
+    <div class="stats">
+      <div><strong id="watchedCount">0</strong><span>Anime added</span></div>
+      <div><strong id="averageRating">—</strong><span>Average rating</span></div>
+      <div><strong id="topRating">—</strong><span>Highest rating</span></div>
+    </div>
+  </section>
+  <section class="top">
+    <div><h1>My Library</h1><div class="count" id="count">0 anime in your shelf</div></div>
+    <button id="addBtn">＋ Add anime</button>
+  </section>
+  <section class="tools">
+    <input id="search" type="search" placeholder="Search your anime..." aria-label="Search anime">
+    <select id="sort" aria-label="Sort anime"><option value="newest">Recently added</option><option value="title">Title A–Z</option><option value="rating">Highest rated</option></select>
+  </section>
+  <section class="grid" id="grid"></section>
+<footer class="site-note">Prototype account: your nickname, privacy setting, anime list, and stats are saved in this browser only. Cross-device accounts and searching other visitors require an online database and hosting.</footer>
+</main>
+<dialog id="profileEditor">
+  <form id="profileForm">
+    <h2>My profile</h2>
+    <div class="field"><label for="nickname">Nickname / username</label><input id="nickname" maxlength="24" placeholder="e.g. Doppi" required><div class="hint">This is the name shown on your profile.</div></div>
+    <div class="field"><label for="privacy">Profile visibility</label><select id="privacy"><option value="public">Public — visitors can view your profile</option><option value="private">Private — only you can view your library here</option></select></div>
+    <div class="form-actions"><button type="button" class="secondary" id="closeProfile">Cancel</button><button type="submit">Save profile</button></div>
+  </form>
+</dialog>
+<dialog id="editor">
+  <form id="animeForm">
+    <h2 id="formTitle">Add anime</h2>
+    <input type="hidden" id="animeId">
+    <div class="field"><label for="title">Anime title</label><input id="title" maxlength="90" placeholder="e.g. Frieren: Beyond Journey's End" required></div>
+    <div class="field"><label for="poster">Poster image URL (optional)</label><input id="poster" type="url" placeholder="https://..."><div class="hint">Paste a direct image link. You can leave this blank.</div></div>
+    <div class="field"><label for="rating">Your rating</label><select id="rating"><option value="10">10 — Masterpiece</option><option value="9">9 — Excellent</option><option value="8" selected>8 — Great</option><option value="7">7 — Good</option><option value="6">6 — Fine</option><option value="5">5 — Average</option><option value="4">4 — Below average</option><option value="3">3 — Poor</option><option value="2">2 — Bad</option><option value="1">1 — Very bad</option></select></div>
+    <div class="form-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit">Save anime</button></div>
+  </form>
+</dialog>
+<script>
+const KEY='anime-shelf-library-v1';
+const PROFILE_KEY='anime-shelf-profile-v1';
+let anime=JSON.parse(localStorage.getItem(KEY)||'[]');
+let profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||'{"nickname":"AnimeFan","privacy":"public"}');
+const grid=document.getElementById('grid'), dialog=document.getElementById('editor');
+const profileDialog=document.getElementById('profileEditor');
+const fallback='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="100%" height="100%" fill="#292b42"/><text x="50%" y="48%" fill="#c4b5fd" font-family="Arial" font-size="30" text-anchor="middle">ANIME</text><text x="50%" y="55%" fill="#a6a8bc" font-family="Arial" font-size="17" text-anchor="middle">POSTER</text></svg>`);
+function save(){localStorage.setItem(KEY,JSON.stringify(anime));render()}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const sort=document.getElementById('sort').value;
+ let list=anime.filter(a=>a.title.toLowerCase().includes(q));
+ if(sort==='title')list.sort((a,b)=>a.title.localeCompare(b.title));
+ if(sort==='rating')list.sort((a,b)=>b.rating-a.rating);
+ if(sort==='newest')list.sort((a,b)=>b.created-a.created);
+ document.getElementById('count').textContent=`${anime.length} anime in your shelf`;
+ const average=anime.length? (anime.reduce((sum,a)=>sum+Number(a.rating),0)/anime.length).toFixed(1):'—';
+ const highest=anime.length?Math.max(...anime.map(a=>Number(a.rating)))+'/10':'—';
+ document.getElementById('watchedCount').textContent=anime.length;
+ document.getElementById('averageRating').textContent=average;
+ document.getElementById('topRating').textContent=highest;
+ document.getElementById('profileName').textContent=profile.nickname;
+ document.getElementById('welcome').textContent='User: '+profile.nickname;
+ document.getElementById('avatar').textContent=(profile.nickname.trim()[0]||'A').toUpperCase();
+ document.getElementById('privacyLabel').textContent=profile.privacy==='public'?'Public profile':'Private profile';
+ grid.innerHTML='';
+ if(!list.length){grid.innerHTML=`<div class="empty"><strong>${anime.length?'No anime found':'Your shelf is empty'}</strong>${anime.length?'Try another search.':'Add your first anime and start building your collection.'}</div>`;return}
+ list.forEach(a=>{
+  const card=document.createElement('article');card.className='card';
+  const img=document.createElement('img');img.className='poster';img.src=a.poster||fallback;img.alt=a.title+' poster';img.onerror=()=>{img.src=fallback};
+  const info=document.createElement('div');info.className='info';
+  const title=document.createElement('div');title.className='anime-title';title.title=a.title;title.textContent=a.title;
+  const rating=document.createElement('div');rating.className='rating';rating.textContent='★ '+a.rating+'/10';
+  const actions=document.createElement('div');actions.className='card-actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>openEditor(a.id);
+  const del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=()=>{if(confirm(`Remove "${a.title}" from your shelf?`)){anime=anime.filter(x=>x.id!==a.id);save()}};
+  actions.append(edit,del);info.append(title,rating,actions);card.append(img,info);grid.append(card);
+ });
+}
+function openEditor(id=null){
+ const a=anime.find(x=>x.id===id);document.getElementById('animeForm').reset();
+ document.getElementById('animeId').value=a?.id||'';
+ document.getElementById('formTitle').textContent=a?'Edit anime':'Add anime';
+ document.getElementById('title').value=a?.title||'';
+ document.getElementById('poster').value=a?.poster||'';
+ document.getElementById('rating').value=a?.rating||8;
+ dialog.showModal();document.getElementById('title').focus();
+}
+document.getElementById('addBtn').onclick=()=>openEditor();
+document.getElementById('profileBtn').onclick=()=>{
+ document.getElementById('nickname').value=profile.nickname;
+ document.getElementById('privacy').value=profile.privacy;
+ profileDialog.showModal();
+};
+document.getElementById('closeProfile').onclick=()=>profileDialog.close();
+document.getElementById('profileForm').onsubmit=e=>{
+ e.preventDefault();
+ profile={nickname:document.getElementById('nickname').value.trim(),privacy:document.getElementById('privacy').value};
+ localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+ profileDialog.close();render();
+};
+document.getElementById('cancelBtn').onclick=()=>dialog.close();
+document.getElementById('animeForm').onsubmit=e=>{
+ e.preventDefault();
+ const id=document.getElementById('animeId').value;
+ const item={id:id||crypto.randomUUID(),title:document.getElementById('title').value.trim(),poster:document.getElementById('poster').value.trim(),rating:Number(document.getElementById('rating').value),created:Date.now()};
+ if(id){const i=anime.findIndex(x=>x.id===id);anime[i]=item}else anime.push(item);
+ save();dialog.close();
+};
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('sort').addEventListener('change',render);
+render();
+</script>
+</body>
+</html>
